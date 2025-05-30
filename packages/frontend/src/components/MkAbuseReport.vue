@@ -111,10 +111,6 @@ import MkTextarea from '@/components/MkTextarea.vue';
 import { copyToClipboard } from '@/utility/copy-to-clipboard.js';
 import { createRouter } from '@/router.js';
 import { getProxiedImageUrlNullable } from '@/utility/media-proxy';
-import InstanceInfo from '@/pages/instance-info.vue';
-import { iAmAdmin } from '@/i';
-import { misskeyApi } from '@/utility/misskey-api';
-import AdminUser from '@/pages/admin-user.vue';
 import SkUrlPreviewGroup from '@/components/SkUrlPreviewGroup.vue';
 
 const props = withDefaults(defineProps<{
