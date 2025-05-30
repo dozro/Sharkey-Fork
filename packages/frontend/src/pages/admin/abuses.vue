@@ -49,7 +49,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 			<MkPagination v-slot="{items}" ref="reports" :pagination="pagination" :displayLimit="50">
 				<SkDateSeparatedList v-slot="{ item: report }" :items="items">
-					<XAbuseReport :report="report" :metaHint="metaHint" @resolved="resolved"/>
+					<XAbuseReport :report="report" :metaHint="metaHint" @resolved="resolved" @forwarded="forwarded"/>
 				</SkDateSeparatedList>
 			</MkPagination>
 		</div>
@@ -100,6 +100,13 @@ const pagination = {
 
 function resolved(reportId) {
 	reports.value?.removeItem(reportId);
+}
+
+function forwarded(reportId) {
+	reports.value?.updateItem(reportId, (report) => ({
+		...report,
+		forwarded: true,
+	}));
 }
 
 function closeTutorial() {
