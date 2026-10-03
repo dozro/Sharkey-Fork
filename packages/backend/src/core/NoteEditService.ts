@@ -454,10 +454,6 @@ export class NoteEditService implements OnApplicationShutdown {
 					mentionedUsers.push(u);
 				}
 			}
-
-			if (data.reply && !data.visibleUsers.some(x => x.id === data.reply!.userId)) {
-				data.visibleUsers.push(await this.cacheService.findUserById(data.reply.userId));
-			}
 		}
 
 		if (mentionedUsers.length > 0 && mentionedUsers.length > (await this.roleService.getUserPolicies(user.id)).mentionLimit) {
@@ -554,6 +550,7 @@ export class NoteEditService implements OnApplicationShutdown {
 			if (mentionedUsers.length > 0) {
 				note.mentions = mentionedUsers.map(u => u.id);
 				const profiles = new Map(await this.cacheService.userProfileCache.fetchMany(note.mentions));
+				// when visibility==='specified', should this only list visible remote users?
 				note.mentionedRemoteUsers = JSON.stringify(mentionedUsers.filter(u => isRemoteUser(u)).map(u => {
 					const profile = profiles.get(u.id);
 					const url = profile != null ? profile.url : null;
@@ -652,12 +649,14 @@ export class NoteEditService implements OnApplicationShutdown {
 
 			await this.webhookService.enqueueUserWebhook(user.id, 'note', { note: noteObj });
 
+			const shouldBeTold = userId => ( note.visibility !== 'specified' || note.visibleUserIds.some(id => id === userId) );
+
 			const nm = new NotificationManager(this.mutingsRepository, this.notificationService, user, note);
 
 			// If has in reply to note
 			if (data.reply) {
 				// 通知
-				if (data.reply.userHost === null) {
+				if (data.reply.userHost === null && shouldBeTold(data.reply.userId)) {
 					const threadId = data.reply.threadId ?? data.reply.id;
 
 					const [
@@ -685,18 +684,18 @@ export class NoteEditService implements OnApplicationShutdown {
 					const dm = this.apDeliverManagerService.createDeliverManager(user, noteActivity);
 
 					// メンションされたリモートユーザーに配送
-					for (const u of mentionedUsers.filter(u => isRemoteUser(u))) {
+					for (const u of mentionedUsers.filter(u => isRemoteUser(u) && shouldBeTold(u.id))) {
 						dm.addDirectRecipe(u as MiRemoteUser);
 					}
 
 					// 投稿がリプライかつ投稿者がローカルユーザーかつリプライ先の投稿の投稿者がリモートユーザーなら配送
-					if (data.reply && data.reply.userHost !== null) {
+					if (data.reply && data.reply.userHost !== null && shouldBeTold(data.reply.userId)) {
 						const u = await this.cacheService.findOptionalUserById(data.reply.userId);
 						if (u && isRemoteUser(u)) dm.addDirectRecipe(u);
 					}
 
 					// 投稿がRenoteかつ投稿者がローカルユーザーかつRenote元の投稿の投稿者がリモートユーザーなら配送
-					if (this.isRenote(data) && data.renote.userHost !== null) {
+					if (this.isRenote(data) && data.renote.userHost !== null && shouldBeTold(data.renote.userId)) {
 						const u = await this.cacheService.findOptionalUserById(data.renote.id);
 						if (u && isRemoteUser(u)) dm.addDirectRecipe(u);
 					}

@@ -12,6 +12,7 @@ import { Element, Text } from 'domhandler';
 import { DI } from '@/di-symbols.js';
 import type { Config } from '@/config.js';
 import type { MiPartialLocalUser, MiLocalUser, MiPartialRemoteUser, MiRemoteUser, MiUser, MiPartialUser } from '@/models/User.js';
+import { isRemoteUser } from '@/models/User.js';
 import type { IMentionedRemoteUsers, MiNote } from '@/models/Note.js';
 import type { MiBlocking } from '@/models/Blocking.js';
 import type { MiRelay } from '@/models/Relay.js';
@@ -466,7 +467,8 @@ export class ApRendererService {
 			to = [`${attributedTo}/followers`];
 			cc = mentions;
 		} else {
-			to = mentions;
+			// only send to the remote users that this DM is intended for
+			to = (await this.cacheService.findUsersById(note.visibleUserIds)).values().filter(isRemoteUser).map(x => x.uri).toArray();
 		}
 
 		const mentionedUsers = await this.cacheService.findUsersById(note.mentions);
