@@ -468,7 +468,10 @@ export class ApRendererService {
 			cc = mentions;
 		} else {
 			// only send to the remote users that this DM is intended for
-			to = (await this.cacheService.findUsersById(note.visibleUserIds)).values().filter(isRemoteUser).map(x => x.uri).toArray();
+			const visibleUsersMap = await this.cacheService.findUsersById(note.visibleUserIds);
+			const remoteVisibleUsersIterator = visibleUsersMap.values().filter(isRemoteUser);
+			const remoteVisibleUsersUrls = remoteVisibleUsersIterator.map(x => x.uri!).toArray();
+			to = remoteVisibleUsersUrls;
 		}
 
 		const mentionedUsers = await this.cacheService.findUsersById(note.mentions);
