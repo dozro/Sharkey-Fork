@@ -17,7 +17,7 @@ import { bindThis } from '@/decorators.js';
 import { isReply } from '@/misc/is-reply.js';
 import { isPureRenote } from '@/misc/is-renote.js';
 import type { IMentionedRemoteUsers } from '@/models/Note.js';
-import { MiNote } from '@/models/Note.js';
+import { MiNote, shouldUserBeToldAboutNote } from '@/models/Note.js';
 import type { NoteEditsRepository, ChannelFollowingsRepository, ChannelsRepository, FollowingsRepository, InstancesRepository, MiMeta, MutingsRepository, NotesRepository, NoteThreadMutingsRepository, UserListMembershipsRepository, UserProfilesRepository, UsersRepository, PollsRepository, NoteReactionsRepository } from '@/models/_.js';
 import type { MiDriveFile } from '@/models/DriveFile.js';
 import type { MiApp } from '@/models/App.js';
@@ -649,14 +649,12 @@ export class NoteEditService implements OnApplicationShutdown {
 
 			await this.webhookService.enqueueUserWebhook(user.id, 'note', { note: noteObj });
 
-			const shouldBeTold = userId => ( note.visibility !== 'specified' || note.visibleUserIds.some(id => id === userId) );
-
 			const nm = new NotificationManager(this.mutingsRepository, this.notificationService, user, note);
 
 			// If has in reply to note
 			if (data.reply) {
 				// 通知
-				if (data.reply.userHost === null && shouldBeTold(data.reply.userId)) {
+				if (data.reply.userHost === null && shouldUserBeToldAboutNote(data.reply.userId, note)) {
 					const threadId = data.reply.threadId ?? data.reply.id;
 
 					const [
@@ -684,18 +682,18 @@ export class NoteEditService implements OnApplicationShutdown {
 					const dm = this.apDeliverManagerService.createDeliverManager(user, noteActivity);
 
 					// メンションされたリモートユーザーに配送
-					for (const u of mentionedUsers.filter(u => isRemoteUser(u) && shouldBeTold(u.id))) {
+					for (const u of mentionedUsers.filter(u => isRemoteUser(u) && shouldUserBeToldAboutNote(u.id, note))) {
 						dm.addDirectRecipe(u as MiRemoteUser);
 					}
 
 					// 投稿がリプライかつ投稿者がローカルユーザーかつリプライ先の投稿の投稿者がリモートユーザーなら配送
-					if (data.reply && data.reply.userHost !== null && shouldBeTold(data.reply.userId)) {
+					if (data.reply && data.reply.userHost !== null && shouldUserBeToldAboutNote(data.reply.userId, note)) {
 						const u = await this.cacheService.findOptionalUserById(data.reply.userId);
 						if (u && isRemoteUser(u)) dm.addDirectRecipe(u);
 					}
 
 					// 投稿がRenoteかつ投稿者がローカルユーザーかつRenote元の投稿の投稿者がリモートユーザーなら配送
-					if (this.isRenote(data) && data.renote.userHost !== null && shouldBeTold(data.renote.userId)) {
+					if (this.isRenote(data) && data.renote.userHost !== null && shouldUserBeToldAboutNote(data.renote.userId, note)) {
 						const u = await this.cacheService.findOptionalUserById(data.renote.id);
 						if (u && isRemoteUser(u)) dm.addDirectRecipe(u);
 					}

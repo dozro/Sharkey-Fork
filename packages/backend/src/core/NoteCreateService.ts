@@ -11,7 +11,7 @@ import { Inject, Injectable, OnApplicationShutdown } from '@nestjs/common';
 import { extractCustomEmojisFromMfm } from '@/misc/extract-custom-emojis-from-mfm.js';
 import { extractHashtags } from '@/misc/extract-hashtags.js';
 import type { IMentionedRemoteUsers } from '@/models/Note.js';
-import { MiNote } from '@/models/Note.js';
+import { MiNote, shouldUserBeToldAboutNote } from '@/models/Note.js';
 import type { ChannelFollowingsRepository, ChannelsRepository, FollowingsRepository, InstancesRepository, MiFollowing, MiMeta, MutingsRepository, NotesRepository, NoteThreadMutingsRepository, UserListMembershipsRepository, UserProfilesRepository, UsersRepository } from '@/models/_.js';
 import type { MiDriveFile } from '@/models/DriveFile.js';
 import type { MiApp } from '@/models/App.js';
@@ -714,7 +714,6 @@ export class NoteCreateService implements OnApplicationShutdown {
 
 			const nm = new NotificationManager(this.mutingsRepository, this.notificationService, user, note);
 
-			const shouldBeTold = userId => ( note.visibility !== 'specified' || note.visibleUserIds.some(id => id === userId) );
 			await this.createMentionedEvents(mentionedUsers, note, nm);
 
 			// If has in reply to note
@@ -728,7 +727,7 @@ export class NoteCreateService implements OnApplicationShutdown {
 					},
 				});
 				// 通知
-				if (data.reply.userHost === null && shouldBeTold(data.reply.userId)) {
+				if (data.reply.userHost === null && shouldUserBeToldAboutNote(data.reply.userId, note)) {
 					const replyUserNoteMutings = noteMutings.get(data.reply.userId);
 					const replyUserThreadMutings = threadMutings.get(data.reply.userId);
 					const replyUserRelations = userRelations.get(data.reply.userId);
@@ -751,7 +750,7 @@ export class NoteCreateService implements OnApplicationShutdown {
 			}
 
 			// If it is renote
-			if (this.isRenote(data) && shouldBeTold(data.renote.userId)) {
+			if (this.isRenote(data) && shouldUserBeToldAboutNote(data.renote.userId, note)) {
 				const type = this.isQuote(data) ? 'quote' : 'renote';
 
 				// Notify
@@ -793,18 +792,18 @@ export class NoteCreateService implements OnApplicationShutdown {
 					const dm = this.apDeliverManagerService.createDeliverManager(user, noteActivity);
 
 					// メンションされたリモートユーザーに配送
-					for (const u of mentionedUsers.filter(u => isRemoteUser(u) && shouldBeTold(u.id))) {
+					for (const u of mentionedUsers.filter(u => isRemoteUser(u) && shouldUserBeToldAboutNote(u.id, note))) {
 						dm.addDirectRecipe(u as MiRemoteUser);
 					}
 
 					// 投稿がリプライかつ投稿者がローカルユーザーかつリプライ先の投稿の投稿者がリモートユーザーなら配送
-					if (data.reply && data.reply.userHost !== null && shouldBeTold(data.reply.userId)) {
+					if (data.reply && data.reply.userHost !== null && shouldUserBeToldAboutNote(data.reply.userId, note)) {
 						const u = await this.cacheService.findOptionalUserById(data.reply.userId);
 						if (u && isRemoteUser(u)) dm.addDirectRecipe(u);
 					}
 
 					// 投稿がRenoteかつ投稿者がローカルユーザーかつRenote元の投稿の投稿者がリモートユーザーなら配送
-					if (data.renote && data.renote.userHost !== null && shouldBeTold(data.renote.userId)) {
+					if (data.renote && data.renote.userHost !== null && shouldUserBeToldAboutNote(data.renote.userId, note)) {
 						const u = await this.cacheService.findOptionalUserById(data.renote.userId);
 						if (u && isRemoteUser(u)) dm.addDirectRecipe(u);
 					}
