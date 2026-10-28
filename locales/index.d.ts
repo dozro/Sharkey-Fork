@@ -5862,15 +5862,15 @@ export interface Locale extends ILocale {
          */
         "resolveTutorial": string;
         /**
-         * 通報にコンテキストを追加
+         * Add context to report
          */
         "addContextToReport": string;
         /**
-         * 追加情報（明確にマークされて追記されます）
+         * Additional context (will be clearly marked and appended)
          */
         "additionalContext": string;
         /**
-         * リモート管理者向けに元の通報に明確にマークされて追記される追加の詳細や文脈を入力してください（例：特定の問題のある投稿、DMでの嫌がらせのスクリーンショットなど）
+         * Add any additional details or context that will be appended to the original report for remote administrators (e.g., specific offending posts, screenshots of DM harassment, etc.)
          */
         "additionalContextPlaceholder": string;
     };
