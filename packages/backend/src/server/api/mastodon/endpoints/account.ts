@@ -4,15 +4,15 @@
  */
 
 import { Inject, Injectable } from '@nestjs/common';
-import { parseTimelineArgs, TimelineArgs, toBoolean } from '@/server/api/mastodon/argsUtils.js';
-import { MastodonClientService } from '@/server/api/mastodon/MastodonClientService.js';
 import { CacheService } from '@/core/CacheService.js';
 import { DriveService } from '@/core/DriveService.js';
 import { DI } from '@/di-symbols.js';
-import type { AccessTokensRepository } from '@/models/_.js';
-import { attachMinMaxPagination } from '@/server/api/mastodon/pagination.js';
 import { promiseMap } from '@/misc/promise-map.js';
-import { MastodonConverters, convertRelationship, convertFeaturedTag, convertList } from '../MastodonConverters.js';
+import type { AccessTokensRepository } from '@/models/_.js';
+import { parseTimelineArgs, TimelineArgs, toBoolean } from '@/server/api/mastodon/argsUtils.js';
+import { MastodonClientService } from '@/server/api/mastodon/MastodonClientService.js';
+import { attachMinMaxPagination } from '@/server/api/mastodon/pagination.js';
+import { convertFeaturedTag, convertList, convertRelationship, MastodonConverters } from '../MastodonConverters.js';
 import type { FastifyInstance } from 'fastify';
 
 interface ApiAccountMastodonRoute {
@@ -70,11 +70,13 @@ export class ApiAccountMastodon {
 				}[],
 			},
 		}>('/v1/accounts/update_credentials', async (_request, reply) => {
-			const accessTokens = _request.headers.authorization;
 			const client = this.clientService.getClient(_request);
+			const me = await this.clientService.getAuth(_request);
+			if (!me) {
+				return reply.code(401).send({ error: 'UNAUTHORIZED' });
+			}
 			// Check if there is a Header or Avatar being uploaded, if there is proceed to upload it to the drive of the user and then set it.
-			if (_request.savedRequestFiles?.length && accessTokens) {
-				const tokeninfo = await this.accessTokensRepository.findOneBy({ token: accessTokens.replace('Bearer ', '') });
+			if (_request.savedRequestFiles?.length) {
 				const avatar = _request.savedRequestFiles.find(obj => {
 					return obj.fieldname === 'avatar';
 				});
@@ -82,9 +84,9 @@ export class ApiAccountMastodon {
 					return obj.fieldname === 'header';
 				});
 
-				if (tokeninfo && avatar) {
+				if (avatar) {
 					const upload = await this.driveService.addFile({
-						user: { id: tokeninfo.userId, host: null },
+						user: { id: me.id, host: null },
 						path: avatar.filepath,
 						name: avatar.filename && avatar.filename !== 'file' ? avatar.filename : undefined,
 						sensitive: false,
@@ -93,9 +95,9 @@ export class ApiAccountMastodon {
 						_request.body.avatar = upload.id;
 					}
 				}
-				if (tokeninfo && header) {
+				if (header) {
 					const upload = await this.driveService.addFile({
-						user: { id: tokeninfo.userId, host: null },
+						user: { id: me.id, host: null },
 						path: header.filepath,
 						name: header.filename && header.filename !== 'file' ? header.filename : undefined,
 						sensitive: false,
