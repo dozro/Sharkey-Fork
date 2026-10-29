@@ -11,7 +11,7 @@ import { MfmService } from '@/core/MfmService.js';
 import type { Config } from '@/config.js';
 import { IMentionedRemoteUsers, MiNote } from '@/models/Note.js';
 import type { MiLocalUser, MiUser } from '@/models/User.js';
-import type { NoteEditsRepository } from '@/models/_.js';
+import type { MiDriveFile, NoteEditsRepository } from '@/models/_.js';
 import { awaitAll } from '@/misc/prelude/await-all.js';
 import { CustomEmojiService } from '@/core/CustomEmojiService.js';
 import { DriveFileEntityService } from '@/core/entities/DriveFileEntityService.js';
@@ -439,6 +439,54 @@ export function convertAttachment(attachment: Entity.Attachment): MastodonEntity
 			size,
 			aspect,
 		} : null,
+	};
+}
+
+export function convertDriveFile(attachment: MiDriveFile): MastodonEntity.Attachment {
+	const { width, height } = attachment.properties;
+	const size = (width && height) ? `${width}x${height}` : undefined;
+	const aspect = (width && height) ? (width / height) : undefined;
+	
+	let type: 'unknown' | 'image' | 'gifv' | 'video' | 'audio';
+	switch (attachment.type.split('/')[0]) {
+		case ('image'):
+			if (attachment.type === 'image/gif') {
+				type = 'gifv';
+			} else {
+				type = 'image';
+			}
+			break;
+		case ('video'):
+			type = 'video';
+			break;
+		case ('audio'):
+			type = 'audio';
+			break;
+		default:
+			type = 'unknown';
+	}
+	
+	return {
+		id: attachment.id,
+		type,
+		url: attachment.url,
+		preview_url: attachment.thumbnailUrl,
+		remote_url: null,
+		text_url: null,
+		description: attachment.comment,
+		blurhash: attachment.blurhash,
+		meta: {
+			original: {
+				width,
+				height,
+				size,
+				aspect,
+			},
+			width,
+			height,
+			size,
+			aspect,
+		},
 	};
 }
 export function convertFilter(filter: Entity.Filter): MastodonEntity.Filter {

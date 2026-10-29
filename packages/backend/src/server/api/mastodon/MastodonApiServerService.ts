@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { bindThis } from '@/decorators.js';
 import { promiseMap } from '@/misc/promise-map.js';
 import { getErrorData, getErrorException, getErrorStatus, MastodonLogger } from '@/server/api/mastodon/MastodonLogger.js';
@@ -18,17 +18,24 @@ import { ApiTimelineMastodon } from '@/server/api/mastodon/endpoints/timeline.js
 import { ApiSearchMastodon } from '@/server/api/mastodon/endpoints/search.js';
 import { ApiError } from '@/server/api/error.js';
 import { ServerUtilityService } from '@/server/ServerUtilityService.js';
+import type { AccessTokensRepository } from '@/models/_.js';
+import { DI } from '@/di-symbols.js';
+import { DriveService } from '@/core/DriveService.js';
 import { parseTimelineArgs, TimelineArgs, toBoolean } from './argsUtils.js';
-import { convertAnnouncement, convertAttachment, MastodonConverters, convertRelationship } from './MastodonConverters.js';
+import { convertAnnouncement, convertAttachment, MastodonConverters, convertRelationship, convertDriveFile } from './MastodonConverters.js';
 import type { Entity } from 'megalodon';
 import type { FastifyInstance, FastifyPluginOptions } from 'fastify';
 
 @Injectable()
 export class MastodonApiServerService {
 	constructor(
+		@Inject(DI.accessTokensRepository)
+		private readonly accessTokensRepository: AccessTokensRepository,
+		
 		private readonly mastoConverters: MastodonConverters,
 		private readonly logger: MastodonLogger,
 		private readonly clientService: MastodonClientService,
+		private readonly driveService: DriveService,
 		private readonly apiAccountMastodon: ApiAccountMastodon,
 		private readonly apiAppsMastodon: ApiAppsMastodon,
 		private readonly apiFilterMastodon: ApiFilterMastodon,
@@ -119,16 +126,22 @@ export class MastodonApiServerService {
 			if (!multipartData) {
 				return reply.code(400).send({ error: 'BAD_REQUEST', error_description: 'No image' });
 			}
-
-			const buffer = await multipartData.toBuffer();
-			const file = new File([buffer as Buffer<ArrayBuffer>], multipartData.fieldname, {
-				type: multipartData.mimetype,
-			});
-			const client = this.clientService.getClient(_request);
-			const data = await client.uploadMedia(file);
-			const response = convertAttachment(data.data as Entity.Attachment);
-
-			return reply.send(response);
+			const accessTokens = _request.headers.authorization;
+			if (_request.savedRequestFiles?.length && accessTokens) {
+				const tokeninfo = await this.accessTokensRepository.findOneBy({ token: accessTokens.replace('Bearer ', '') });
+				if (tokeninfo) {
+					const upload = await this.driveService.addFile({
+						user: { id: tokeninfo.userId, host: null },
+						path: multipartData.filepath,
+						name: multipartData.filename && multipartData.filename !== 'file' ? multipartData.filename : undefined,
+						sensitive: false,
+					});
+					
+					const response = convertDriveFile(upload);
+		
+					return reply.send(response);
+				}
+			}
 		});
 
 		fastify.post<{ Body: { description?: string; focus?: string } }>('/v2/media', async (_request, reply) => {
@@ -136,16 +149,23 @@ export class MastodonApiServerService {
 			if (!multipartData) {
 				return reply.code(400).send({ error: 'BAD_REQUEST', error_description: 'No image' });
 			}
-			const buffer = await multipartData.toBuffer();
-			const file = new File([buffer as Buffer<ArrayBuffer>], multipartData.fieldname, {
-				type: multipartData.mimetype,
-			});
-
-			const client = this.clientService.getClient(_request);
-			const data = await client.uploadMedia(file, _request.body);
-			const response = convertAttachment(data.data as Entity.Attachment);
-
-			return reply.send(response);
+			const accessTokens = _request.headers.authorization;
+			if (_request.savedRequestFiles?.length && accessTokens) {
+				const tokeninfo = await this.accessTokensRepository.findOneBy({ token: accessTokens.replace('Bearer ', '') });
+				if (tokeninfo) {
+					const upload = await this.driveService.addFile({
+						user: { id: tokeninfo.userId, host: null },
+						path: multipartData.filepath,
+						name: multipartData.filename && multipartData.filename !== 'file' ? multipartData.filename : undefined,
+						sensitive: false,
+					});
+					
+					const response = convertDriveFile(upload);
+		
+					return reply.send(response);
+				}
+			}
+			return reply.code(401).send({ error: 'UNAUTHORIZED' });
 		});
 
 		fastify.get('/v1/trends', async (_request, reply) => {
