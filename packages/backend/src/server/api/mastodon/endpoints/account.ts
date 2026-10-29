@@ -92,7 +92,8 @@ export class ApiAccountMastodon {
 					if (upload.type.startsWith('image/')) {
 						_request.body.avatar = upload.id;
 					}
-				} else if (tokeninfo && header) {
+				}
+				if (tokeninfo && header) {
 					const upload = await this.driveService.addFile({
 						user: { id: tokeninfo.userId, host: null },
 						path: header.filepath,

@@ -18,10 +18,10 @@ export interface Account {
 	followers_count: number
 	following_count: number
 	statuses_count: number
-	note: string
-	url: string
-	avatar: string
-	avatar_static: string
+	note: string | null
+	url: string | null
+	avatar: string | null
+	avatar_static: string | null
 	header: string
 	header_static: string
 	emojis: Array<Emoji>
