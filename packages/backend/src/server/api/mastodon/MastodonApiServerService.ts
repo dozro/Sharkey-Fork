@@ -23,7 +23,6 @@ import { DI } from '@/di-symbols.js';
 import { DriveService } from '@/core/DriveService.js';
 import { parseTimelineArgs, TimelineArgs, toBoolean } from './argsUtils.js';
 import { convertAnnouncement, convertAttachment, MastodonConverters, convertRelationship, convertDriveFile } from './MastodonConverters.js';
-import type { Entity } from 'megalodon';
 import type { FastifyInstance, FastifyPluginOptions } from 'fastify';
 
 @Injectable()
@@ -149,23 +148,20 @@ export class MastodonApiServerService {
 			if (!multipartData) {
 				return reply.code(400).send({ error: 'BAD_REQUEST', error_description: 'No image' });
 			}
-			const accessTokens = _request.headers.authorization;
-			if (_request.savedRequestFiles?.length && accessTokens) {
-				const tokeninfo = await this.accessTokensRepository.findOneBy({ token: accessTokens.replace('Bearer ', '') });
-				if (tokeninfo) {
-					const upload = await this.driveService.addFile({
-						user: { id: tokeninfo.userId, host: null },
-						path: multipartData.filepath,
-						name: multipartData.filename && multipartData.filename !== 'file' ? multipartData.filename : undefined,
-						sensitive: false,
-					});
-					
-					const response = convertDriveFile(upload);
-		
-					return reply.send(response);
-				}
+			const me = await this.clientService.getAuth(_request);
+			if (!me) {
+				return reply.code(401).send({ error: 'UNAUTHORIZED' });
 			}
-			return reply.code(401).send({ error: 'UNAUTHORIZED' });
+			const upload = await this.driveService.addFile({
+				user: { id: me.id, host: null },
+				path: multipartData.filepath,
+				name: multipartData.filename && multipartData.filename !== 'file' ? multipartData.filename : undefined,
+				sensitive: false,
+			});
+			
+			const response = convertDriveFile(upload);
+
+			return reply.send(response);
 		});
 
 		fastify.get('/v1/trends', async (_request, reply) => {
