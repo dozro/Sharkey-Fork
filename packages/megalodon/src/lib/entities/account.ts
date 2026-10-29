@@ -21,8 +21,8 @@ export interface Account {
 	statuses_count: number
 	note: string
 	url: string
-	avatar: string
-	avatar_static: string
+	avatar: string | null
+	avatar_static: string | null
 	header: string | null
 	header_static: string | null
 	emojis: Array<Emoji>

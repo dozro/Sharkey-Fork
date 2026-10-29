@@ -22,8 +22,8 @@ export interface Account {
 	url: string | null
 	avatar: string | null
 	avatar_static: string | null
-	header: string
-	header_static: string
+	header: string | null
+	header_static: string | null
 	emojis: Array<Emoji>
 	moved: Account | null
 	fields: Array<Field>
