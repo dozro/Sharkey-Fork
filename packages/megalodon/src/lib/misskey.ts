@@ -2229,7 +2229,7 @@ export default class Misskey implements MegalodonInterface {
 								return res;
 							}
 
-							const account = await MisskeyAPI.Converter.userDetail(
+							const account = MisskeyAPI.Converter.userDetail(
 								res.data.object as MisskeyAPI.Entity.UserDetail,
 								this.baseUrl,
 							);

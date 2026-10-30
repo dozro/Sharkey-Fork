@@ -170,6 +170,7 @@ export class MastodonConverters {
 		}
 
 		const bioText = profile?.description && this.mfmService.toMastoApiHtml(mfm.parse(profile.description));
+		const avatarUrl = typeof account.avatar === 'string' ? account.avatar : account.avatar?.url;
 
 		return await awaitAll({
 			id: account.id,
@@ -185,8 +186,8 @@ export class MastodonConverters {
 			note: bioText ?? '',
 			url: user.uri ?? acctUrl,
 			uri: user.uri ?? acctUri,
-			avatar: user.avatarUrl ?? `${this.config.url}/static-assets/avatar.png`,
-			avatar_static: user.avatarUrl ?? `${this.config.url}/static-assets/avatar.png`,
+			avatar: avatarUrl ?? `${this.config.url}/static-assets/avatar.png`,
+			avatar_static: avatarUrl ?? `${this.config.url}/static-assets/avatar.png`,
 			header: user.bannerUrl ?? `${this.config.url}/static-assets/transparent.png`,
 			header_static: user.bannerUrl ?? `${this.config.url}/static-assets/transparent.png`,
 			emojis: emoji,
