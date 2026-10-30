@@ -121,13 +121,13 @@ export class MastodonApiServerService {
 		});
 
 		fastify.post('/v1/media', async (_request, reply) => {
-			const multipartData = _request.savedRequestFiles?.[0];
-			if (!multipartData) {
-				return reply.code(400).send({ error: 'BAD_REQUEST', error_description: 'No image' });
-			}
 			const me = await this.clientService.getAuth(_request);
 			if (!me) {
 				return reply.code(401).send({ error: 'UNAUTHORIZED' });
+			}
+			const multipartData = _request.savedRequestFiles?.[0];
+			if (!multipartData) {
+				return reply.code(400).send({ error: 'BAD_REQUEST', error_description: 'No image' });
 			}
 			const upload = await this.driveService.addFile({
 				user: { id: me.id, host: null },
@@ -142,13 +142,13 @@ export class MastodonApiServerService {
 		});
 
 		fastify.post<{ Body: { description?: string; focus?: string } }>('/v2/media', async (_request, reply) => {
-			const multipartData = _request.savedRequestFiles?.[0];
-			if (!multipartData) {
-				return reply.code(400).send({ error: 'BAD_REQUEST', error_description: 'No image' });
-			}
 			const me = await this.clientService.getAuth(_request);
 			if (!me) {
 				return reply.code(401).send({ error: 'UNAUTHORIZED' });
+			}
+			const multipartData = _request.savedRequestFiles?.[0];
+			if (!multipartData) {
+				return reply.code(400).send({ error: 'BAD_REQUEST', error_description: 'No image' });
 			}
 			const upload = await this.driveService.addFile({
 				user: { id: me.id, host: null },
