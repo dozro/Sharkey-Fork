@@ -10,9 +10,10 @@ export interface User {
 	followersCount?: number
 	notesCount?: number
 	host: string | null
-	avatarUrl: string
+	avatarUrl: string | null
 	uri?: string
-	bannerUrl?: string | null
+	bannerUrl: string | null
 	avatarColor: string
 	emojis: Array<Emoji> | { [key: string]: string }
+	isBot: boolean
 }

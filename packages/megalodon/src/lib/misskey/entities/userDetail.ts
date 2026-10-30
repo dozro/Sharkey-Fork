@@ -6,7 +6,7 @@ export interface UserDetail {
 	name: string
 	username: string
 	host: string | null
-	avatarUrl: string
+	avatarUrl: string | null
 	avatarColor: string
 	isAdmin: boolean
 	isModerator: boolean
@@ -15,7 +15,7 @@ export interface UserDetail {
 	speakAsCat: boolean
 	emojis: Array<Emoji> | { [key: string]: string }
 	createdAt: string
-	bannerUrl: string
+	bannerUrl: string | null
 	uri: string
 	bannerColor: string
 	isLocked: boolean
@@ -27,6 +27,6 @@ export interface UserDetail {
 	notesCount: number
 	avatarId: string
 	bannerId: string
-	pinnedNoteIds?: Array<string>
-	pinnedNotes?: Array<Note>
+	pinnedNoteIds: Array<string>
+	pinnedNotes: Array<Note>
 }
