@@ -176,8 +176,8 @@ export class MastodonConverters {
 		let avatarStaticUrl: string | null;
 		let headerStaticUrl: string | null;
 		if (!(account instanceof MiUser)) {
-			avatarStaticUrl = account.avatar_static;
-			headerStaticUrl = account.header_static;
+			avatarStaticUrl = account.avatar_static ?? null;
+			headerStaticUrl = account.header_static ?? null;
 		}
 		avatarUrl ??= `${this.config.url}/static-assets/avatar.png`;
 		headerUrl ??= `${this.config.url}/static-assets/transparent.png`;
