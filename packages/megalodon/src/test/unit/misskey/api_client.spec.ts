@@ -269,7 +269,7 @@ describe('api_client', () => {
         expect(megalodonStatus.emojis).toEqual([
           {
             shortcode: 'example2@example.com',
-            static_url: 'https://example.com/emoji.png',
+            static_url: null,
             url: 'https://example.com/emoji.png',
             visible_in_picker: true,
             category: ''
@@ -287,7 +287,7 @@ describe('api_client', () => {
             count: 2,
             me: false,
             name: 'example2@example.com',
-						static_url: 'https://example.com/emoji.png',
+						static_url: null,
 						url: 'https://example.com/emoji.png',
           }
         ])
@@ -331,14 +331,14 @@ describe('api_client', () => {
         expect(megalodonStatus.emojis).toEqual([
           {
             shortcode: ':example1:',
-            static_url: 'https://example.com/emoji1.png',
+            static_url: null,
             url: 'https://example.com/emoji1.png',
             visible_in_picker: true,
             category: ''
           },
           {
             shortcode: ':example2:',
-            static_url: 'https://example.com/emoji2.png',
+            static_url: null,
             url: 'https://example.com/emoji2.png',
             visible_in_picker: true,
             category: ''
@@ -372,14 +372,14 @@ describe('api_client', () => {
         expect(megalodonStatus.emojis).toEqual([
           {
             shortcode: ':example1:',
-            static_url: 'https://example.com/emoji1.png',
+            static_url: null,
             url: 'https://example.com/emoji1.png',
             visible_in_picker: true,
             category: ''
           },
           {
             shortcode: ':example2:',
-            static_url: 'https://example.com/emoji2.png',
+            static_url: null,
             url: 'https://example.com/emoji2.png',
             visible_in_picker: true,
             category: ''

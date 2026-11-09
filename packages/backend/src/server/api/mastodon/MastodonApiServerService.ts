@@ -22,7 +22,7 @@ import type { AccessTokensRepository } from '@/models/_.js';
 import { DI } from '@/di-symbols.js';
 import { DriveService } from '@/core/DriveService.js';
 import { parseTimelineArgs, TimelineArgs, toBoolean } from './argsUtils.js';
-import { convertAnnouncement, convertAttachment, MastodonConverters, convertRelationship, convertDriveFile } from './MastodonConverters.js';
+import { convertAttachment, MastodonConverters, convertRelationship, convertDriveFile } from './MastodonConverters.js';
 import type { FastifyInstance, FastifyPluginOptions } from 'fastify';
 
 @Injectable()
@@ -106,7 +106,7 @@ export class MastodonApiServerService {
 		fastify.get('/v1/announcements', async (_request, reply) => {
 			const client = this.clientService.getClient(_request);
 			const data = await client.getInstanceAnnouncements();
-			const response = data.data.map((announcement) => convertAnnouncement(announcement));
+			const response = data.data.map((announcement) => this.mastoConverters.convertAnnouncement(announcement));
 
 			return reply.send(response);
 		});

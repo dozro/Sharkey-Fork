@@ -6,5 +6,5 @@ export type Reaction = {
 	name: string
 	accounts?: Array<Account>
 	url?: string
-	static_url?: string
+	static_url?: string | null
 }
