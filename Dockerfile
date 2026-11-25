@@ -122,7 +122,6 @@ COPY --chown=sharkey:sharkey --from=build /sharkey/packages/stub/index.js ./pack
 RUN corepack install
 
 ENV LD_PRELOAD=/usr/lib/libjemalloc.so.2
-ENV PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
 ENV NODE_ENV=production
 ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["pnpm", "run", "migrateandstart"]
