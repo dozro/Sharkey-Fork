@@ -115,7 +115,7 @@ export class RelayService {
 		};
 
 		for (const relay of relays) {
-			this.queueService.deliver(user, copy, relay.inbox, false);
+			await this.queueService.deliver(user, copy, relay.inbox, false);
 		}
 	}
 }
