@@ -19,11 +19,12 @@ export interface Account {
 	following_count: number
 	statuses_count: number
 	note: string
-	url: string
-	avatar: string
+	url: string | null
+	uri: string
+	avatar: string 
 	avatar_static: string
-	header: string
-	header_static: string
+	header: string 
+	header_static: string 
 	emojis: Array<Emoji>
 	moved: Account | null
 	fields: Array<Field>

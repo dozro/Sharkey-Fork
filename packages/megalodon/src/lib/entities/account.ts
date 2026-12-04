@@ -21,10 +21,10 @@ export interface Account {
 	statuses_count: number
 	note: string
 	url: string
-	avatar: string
-	avatar_static: string
-	header: string
-	header_static: string
+	avatar?: string
+	avatar_static?: string | null
+	header?: string
+	header_static?: string | null
 	emojis: Array<Emoji>
 	moved: Account | null
 	fields: Array<Field>

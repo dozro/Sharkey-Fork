@@ -32,7 +32,7 @@ export class ServerUtilityService {
 		fastify.register(multipart, {
 			limits: {
 				fileSize: this.config.maxFileSize,
-				files: 1,
+				files: 2,
 			},
 		});
 

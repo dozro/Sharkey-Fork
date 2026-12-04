@@ -32,7 +32,7 @@ export namespace Converter {
 	export const emoji = (e: Entity.Emoji): MegalodonEntity.Emoji => {
 		return {
 			shortcode: e.name,
-			static_url: e.url,
+			static_url: null,
 			url: e.url,
 			visible_in_picker: true,
 			category: e.category
@@ -67,14 +67,14 @@ export namespace Converter {
 			statuses_count: u.notesCount ? u.notesCount : 0,
 			note: u.description ? u.description : '',
 			url: u.uri ?? acctUrl,
-			avatar: u.avatarUrl ? u.avatarUrl : 'https://dev.joinsharkey.org/static-assets/avatar.png',
-			avatar_static: u.avatarUrl ? u.avatarUrl : 'https://dev.joinsharkey.org/static-assets/avatar.png',
-			header: u.bannerUrl ? u.bannerUrl : 'https://dev.joinsharkey.org/static-assets/transparent.png',
-			header_static: u.bannerUrl ? u.bannerUrl : 'https://dev.joinsharkey.org/static-assets/transparent.png',
+			avatar: u.avatarUrl ?? undefined,
+			avatar_static: u.avatarUrl ? null : undefined,
+			header: u.bannerUrl ?? undefined,
+			header_static: u.bannerUrl ? null : undefined,
 			emojis: mapEmojis(u.emojis),
 			moved: null,
 			fields: [],
-			bot: null
+			bot: u.isBot
 		}
 	}
 
@@ -102,10 +102,10 @@ export namespace Converter {
 			statuses_count: u.notesCount,
 			note: u.description ? u.description.replace(/\n|\\n/g, "<br>") : '',
 			url: u.uri ?? acctUrl,
-			avatar: u.avatarUrl ? u.avatarUrl : 'https://dev.joinsharkey.org/static-assets/avatar.png',
-			avatar_static: u.avatarUrl ? u.avatarUrl : 'https://dev.joinsharkey.org/static-assets/avatar.png',
-			header: u.bannerUrl ? u.bannerUrl : 'https://dev.joinsharkey.org/static-assets/transparent.png',
-			header_static: u.bannerUrl ? u.bannerUrl : 'https://dev.joinsharkey.org/static-assets/transparent.png',
+			avatar: u.avatarUrl ?? undefined,
+			avatar_static: u.avatarUrl ? null : undefined,
+			header: u.bannerUrl ?? undefined,
+			header_static: u.bannerUrl ? null : undefined,
 			emojis: mapEmojis(u.emojis),
 			moved: null,
 			fields: [],
@@ -337,7 +337,7 @@ export namespace Converter {
 				me,
 				name,
 				url: e[name],
-				static_url: e[name],
+				static_url: e[name] ? null : undefined,
 			}
 		})
 	}
@@ -346,7 +346,7 @@ export namespace Converter {
 	const mapReactionEmojis = (r: { [key: string]: string }): Array<MegalodonEntity.Emoji> => {
 		return Object.keys(r).map(key => ({
 			shortcode: key,
-			static_url: r[key],
+			static_url: null,
 			url: r[key],
 			visible_in_picker: true,
 			category: ''

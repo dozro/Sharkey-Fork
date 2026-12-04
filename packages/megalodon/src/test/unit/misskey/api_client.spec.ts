@@ -10,8 +10,10 @@ const user: MisskeyEntity.User = {
   username: 'TestUser',
   host: 'misskey.io',
   avatarUrl: 'https://example.com/icon.png',
+  bannerUrl: 'https://example.com/banner.png',
   avatarColor: '#000000',
-  emojis: []
+  emojis: [],
+  isBot: false
 }
 
 describe('api_client', () => {
@@ -111,8 +113,10 @@ describe('api_client', () => {
             username: 'h3poteto',
             host: null,
             avatarUrl: 'https://s3.arkjp.net/misskey/thumbnail-63807d97-20ca-40ba-9493-179aa48065c1.png',
+            bannerUrl: null,
             avatarColor: 'rgb(146,189,195)',
-            emojis: []
+            emojis: [],
+            isBot: false
           },
           type: '❤'
         },
@@ -125,8 +129,10 @@ describe('api_client', () => {
             username: 'h3poteto',
             host: null,
             avatarUrl: 'https://s3.arkjp.net/misskey/thumbnail-63807d97-20ca-40ba-9493-179aa48065c1.png',
+            bannerUrl: null,
             avatarColor: 'rgb(146,189,195)',
-            emojis: []
+            emojis: [],
+            isBot: false
           },
           type: '❤'
         },
@@ -139,8 +145,10 @@ describe('api_client', () => {
             username: 'h3poteto',
             host: null,
             avatarUrl: 'https://s3.arkjp.net/misskey/thumbnail-63807d97-20ca-40ba-9493-179aa48065c1.png',
+            bannerUrl: null,
             avatarColor: 'rgb(146,189,195)',
-            emojis: []
+            emojis: [],
+            isBot: false
           },
           type: '☺'
         },
@@ -153,8 +161,10 @@ describe('api_client', () => {
             username: 'h3poteto',
             host: null,
             avatarUrl: 'https://s3.arkjp.net/misskey/thumbnail-63807d97-20ca-40ba-9493-179aa48065c1.png',
+            bannerUrl: null,
             avatarColor: 'rgb(146,189,195)',
-            emojis: []
+            emojis: [],
+            isBot: false
           },
           type: '❤'
         }
@@ -259,7 +269,7 @@ describe('api_client', () => {
         expect(megalodonStatus.emojis).toEqual([
           {
             shortcode: 'example2@example.com',
-            static_url: 'https://example.com/emoji.png',
+            static_url: null,
             url: 'https://example.com/emoji.png',
             visible_in_picker: true,
             category: ''
@@ -277,7 +287,7 @@ describe('api_client', () => {
             count: 2,
             me: false,
             name: 'example2@example.com',
-						static_url: 'https://example.com/emoji.png',
+						static_url: null,
 						url: 'https://example.com/emoji.png',
           }
         ])
@@ -321,14 +331,14 @@ describe('api_client', () => {
         expect(megalodonStatus.emojis).toEqual([
           {
             shortcode: ':example1:',
-            static_url: 'https://example.com/emoji1.png',
+            static_url: null,
             url: 'https://example.com/emoji1.png',
             visible_in_picker: true,
             category: ''
           },
           {
             shortcode: ':example2:',
-            static_url: 'https://example.com/emoji2.png',
+            static_url: null,
             url: 'https://example.com/emoji2.png',
             visible_in_picker: true,
             category: ''
@@ -362,14 +372,14 @@ describe('api_client', () => {
         expect(megalodonStatus.emojis).toEqual([
           {
             shortcode: ':example1:',
-            static_url: 'https://example.com/emoji1.png',
+            static_url: null,
             url: 'https://example.com/emoji1.png',
             visible_in_picker: true,
             category: ''
           },
           {
             shortcode: ':example2:',
-            static_url: 'https://example.com/emoji2.png',
+            static_url: null,
             url: 'https://example.com/emoji2.png',
             visible_in_picker: true,
             category: ''
