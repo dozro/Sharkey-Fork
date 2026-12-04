@@ -99,25 +99,18 @@ SPDX-License-Identifier: AGPL-3.0-only
 </template>
 
 <script lang="ts" setup>
-import { computed, provide, ref, watch } from 'vue';
+import { defineAsyncComponent, computed, provide, ref, watch } from 'vue';
 import * as Misskey from 'misskey-js';
 import * as mfm from 'mfm-js';
 import MkButton from '@/components/MkButton.vue';
-import MkSwitch from '@/components/MkSwitch.vue';
-import MkKeyValue from '@/components/MkKeyValue.vue';
 import * as os from '@/os.js';
 import { i18n } from '@/i18n.js';
-import { dateString } from '@/filters/date.js';
 import MkFolder from '@/components/MkFolder.vue';
 import RouterView from '@/components/global/RouterView.vue';
 import MkTextarea from '@/components/MkTextarea.vue';
 import { copyToClipboard } from '@/utility/copy-to-clipboard.js';
 import { createRouter } from '@/router.js';
 import { getProxiedImageUrlNullable } from '@/utility/media-proxy';
-import InstanceInfo from '@/pages/instance-info.vue';
-import { iAmAdmin } from '@/i';
-import { misskeyApi } from '@/utility/misskey-api';
-import AdminUser from '@/pages/admin-user.vue';
 import SkUrlPreviewGroup from '@/components/SkUrlPreviewGroup.vue';
 
 const props = withDefaults(defineProps<{
@@ -129,6 +122,7 @@ const props = withDefaults(defineProps<{
 
 const emit = defineEmits<{
 	(ev: 'resolved', reportId: string): void;
+	(ev: 'forwarded', reportId: string): void;
 }>();
 
 /*
@@ -165,11 +159,25 @@ function resolve(resolvedAs) {
 	});
 }
 
-function forward() {
+async function forward() {
+	const { canceled, result } = await new Promise<{ canceled: boolean; result?: string }>(resolve => {
+		const { dispose } = os.popup(defineAsyncComponent(() => import('@/components/MkAbuseReportContextDialog.vue')), {
+			reportComment: props.report.comment,
+		}, {
+			done: (res) => {
+				resolve(res);
+			},
+			closed: () => dispose(),
+		});
+	});
+
+	if (canceled) return;
+
 	os.apiWithDialog('admin/forward-abuse-user-report', {
 		reportId: props.report.id,
+		additionalContext: result,
 	}).then(() => {
-
+		emit('forwarded', props.report.id);
 	});
 }
 

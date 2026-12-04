@@ -769,3 +769,8 @@ lastFetchedFeaturedAt: "Last fetched featured at"
 lastFetchedOutboxAt: "Last fetched outbox at"
 loginDates: "Login Dates"
 root: "Root"
+
+_abuseUserReport:
+  addContextToReport: "Add context to report"
+  additionalContext: "Additional context (will be clearly marked and appended)"
+  additionalContextPlaceholder: "Add any additional details or context that will be appended to the original report for remote administrators (e.g., specific offending posts, screenshots of DM harassment, etc.)"

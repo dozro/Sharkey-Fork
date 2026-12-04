@@ -5861,6 +5861,18 @@ export interface Locale extends ILocale {
          * 内容が正当でない通報の場合は「否認」を選択し、否定的にケースが解決されたことをマークします。
          */
         "resolveTutorial": string;
+        /**
+         * Add context to report
+         */
+        "addContextToReport": string;
+        /**
+         * Additional context (will be clearly marked and appended)
+         */
+        "additionalContext": string;
+        /**
+         * Add any additional details or context that will be appended to the original report for remote administrators (e.g., specific offending posts, screenshots of DM harassment, etc.)
+         */
+        "additionalContextPlaceholder": string;
     };
     "_delivery": {
         /**
