@@ -101,10 +101,9 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 				throw err;
 			}
 
-			await this.usedUsernamesRepository.createQueryBuilder('uu')
-				.delete()
-				.where('lower(uu.username) = :username', { username: user.username.toLowerCase() })
-				.execute();
+			await this.usedUsernamesRepository.delete({
+				username: user.username.toLowerCase(),
+			});
 
 			await this.moderationLogService.log(me, 'decline', {
 				userId: user.id,
