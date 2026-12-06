@@ -783,14 +783,18 @@ export class ApRendererService {
 	public renderUpdate(object: IObject, user: { id: MiUser['id'] }): IUpdate {
 		// Deterministic activity IDs to allow de-duplication by remote instances
 		const updatedAt = object.updated ? new Date(object.updated).getTime() : this.timeService.now;
-		return {
+		const activity: IUpdate = {
 			id: `${this.config.url}/users/${user.id}#updates/${updatedAt}`,
 			actor: this.userEntityService.genLocalUserUri(user.id),
 			type: 'Update',
-			to: ['https://www.w3.org/ns/activitystreams#Public'],
-			object,
 			published: this.timeService.date.toISOString(),
+			object,
 		};
+
+		if (object.to) activity.to = object.to;
+		if (object.cc) activity.cc = object.cc;
+
+		return activity;
 	}
 
 	@bindThis
