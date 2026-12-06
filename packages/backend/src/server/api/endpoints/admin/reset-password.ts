@@ -135,8 +135,10 @@ export default class extends Endpoint<typeof meta, typeof paramDef> { // eslint-
 		// admins can reset admins+mods+normals
 		if (meIsAdmin) return true;
 
-		// here: me!=user, neither is root, me is mod: only allow is user
-		// is not mod nor admin
+		// at this point, we know that me!=user, neither is root, me is
+		// not admin (but is mod)
+
+		// mods can only reset normals
 		return !(userIsMod || userIsAdmin);
 	}
 }
