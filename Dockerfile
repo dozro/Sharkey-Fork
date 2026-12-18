@@ -20,7 +20,7 @@ COPY --link . ./
 RUN git submodule update --init --recursive
 RUN pnpm config set fetch-retries 5
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
-	pnpm i --frozen-lockfile --aggregate-output
+	pnpm ci --frozen-lockfile --aggregate-output
 RUN pnpm build
 RUN node scripts/trim-deps.js
 RUN mv packages/frontend/assets sharkey-assets
@@ -32,7 +32,7 @@ RUN rm -r node_modules packages/frontend packages/frontend-shared packages/front
 # Remove dev packages (no longer needed)
 RUN rm -r packages/shared packages/misskey-js/generator
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
-	pnpm i --prod --frozen-lockfile --aggregate-output
+	pnpm ci --prod --frozen-lockfile --aggregate-output
 RUN rm -rf .git
 
 FROM node:${NODE_VERSION}

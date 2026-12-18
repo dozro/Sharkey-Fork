@@ -75,7 +75,7 @@ build: &build
     - corepack install
     - git submodule update --init
     - pnpm config set store-dir .pnpm-store
-    - pnpm install --frozen-lockfile
+    - pnpm ci --frozen-lockfile
   script:
     - pnpm run build
   cache:

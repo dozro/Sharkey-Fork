@@ -99,3 +99,14 @@ overrides:
 
 # Prompt before auto-generating an exception
 minimumReleaseAgeStrict: true
+
+# This allows us to run a script to fix dep issues, which is otherwise impossible.
+verifyDepsBeforeRun: false
+
+# We pin all deps and like types
+saveExact: true
+saveTypes: true
+addMissingPeerTypes: true
+
+# We don't use this -> avoid accidental scripts
+enablePrePostScripts: false
