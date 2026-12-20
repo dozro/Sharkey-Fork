@@ -145,7 +145,7 @@
 		"nanoid": "6.0.2",
 		"nested-property": "4.0.0",
 		"node-fetch": "3.3.2",
-		"nodemailer": "10.1.0",
+		"nodemailer": "10.1.4",
 		"otpauth": "9.5.2",
 		"pg": "8.23.1",
 		"promise-limit": "2.7.0",
@@ -160,7 +160,7 @@
 		"reflect-metadata": "0.2.2",
 		"sanitize-html": "catalog:",
 		"secure-json-parse": "4.1.1",
-		"semver": "7.8.5",
+		"semver": "7.8.6",
 		"sharp": "catalog:",
 		"slacc": "0.2.0",
 		"systeminformation": "catalog:",
@@ -171,7 +171,7 @@
 		"uuid": "catalog:",
 		"vary": "1.1.2",
 		"web-push": "3.6.7",
-		"ws": "8.22.0"
+		"ws": "8.23.0"
 	},
 	"devDependencies": {
 		"@jest/globals": "catalog:",
